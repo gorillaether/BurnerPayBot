@@ -1,7 +1,7 @@
 'use client';
 
 import { createWeb3Modal, defaultWagmiConfig } from '@web3modal/wagmi/react';
-import { polygonAmoy } from 'viem/chains';
+import { polygon } from 'viem/chains'; // ✅ UPDATED: Changed from polygonAmoy to polygon
 
 // Get your WalletConnect Project ID from https://cloud.walletconnect.com
 const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!;
@@ -12,11 +12,11 @@ if (!projectId) {
 const metadata = {
   name: 'DID Platform',
   description: 'The platform for decentralized identity.',
-  url: 'https://did.gorillaether.com', // ✅ FIX: Use the frontend URL
+  url: 'https://did.gorillaether.com',
   icons: ['https://avatars.githubusercontent.com/u/37784886'],
 };
 
-const chains = [polygonAmoy] as const;
+const chains = [polygon] as const; // ✅ UPDATED: Changed from polygonAmoy to polygon
 export const wagmiConfig = defaultWagmiConfig({
   chains,
   projectId,

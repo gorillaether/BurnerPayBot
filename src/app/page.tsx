@@ -2,6 +2,8 @@ import Link from 'next/link';
 import AnimatedDID from "@/components/ui/AnimatedDID";
 import { Button } from "@/components/ui/Button";
 import { InfoSection } from '@/components/landing/InfoSection';
+import { AnalogySection } from '@/components/landing/AnalogySection';
+import { ValueSection } from '@/components/landing/ValueSection'; // ✅ ADDED
 
 export default function HomePage() {
   return (
@@ -36,6 +38,12 @@ export default function HomePage() {
 
       {/* Informational Section */}
       <InfoSection />
+
+      {/* Analogy Section */}
+      <AnalogySection />
+
+      {/* ✅ ADDED Value Section */}
+      <ValueSection />
     </div>
   );
 }

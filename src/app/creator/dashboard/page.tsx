@@ -1,11 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react'; // Import useCallback
+import { useState, useEffect, useCallback } from 'react';
 import { ConnectWallet } from '@/components/auth/ConnectWallet';
 import { ProfileForm } from '@/components/creator/ProfileForm';
 import { DisplayProfile } from '@/components/creator/DisplayProfile';
 import { ProfileImageUploader } from '@/components/creator/ProfileImageUploader';
 import { UploadForm } from '@/components/creator/UploadForm';
+import { MyContentList } from '@/components/creator/MyContentList';
+import { EventForm } from '@/components/creator/EventForm';
+import { MonetizationSettings } from '@/components/creator/MonetizationSettings';
+import { RequestList } from '@/components/creator/RequestList'; // ✅ ADDED
 import { useAccount } from 'wagmi';
 
 // Define the complete, up-to-date Profile type
@@ -13,6 +17,7 @@ type Profile = {
   displayName: string;
   bio: string;
   profileImageCid?: string;
+  stripeAccountId?: string;
   links: {
     twitter?: string;
     youtube?: string;
@@ -33,7 +38,6 @@ export default function CreatorDashboard() {
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isEditMode, setIsEditMode] = useState(false);
 
-  // ✅ FIX: Wrap fetchProfile in useCallback
   const fetchProfile = useCallback(async () => {
     if (!address) return;
     setIsLoadingProfile(true);
@@ -42,10 +46,10 @@ export default function CreatorDashboard() {
       if (res.ok) {
         const data = await res.json();
         setProfile(data);
-        setIsEditMode(false); // Default to display mode if profile exists
+        setIsEditMode(false);
       } else {
         setProfile(null);
-        setIsEditMode(true); // Default to edit mode if no profile exists
+        setIsEditMode(true);
       }
     } catch (error) {
       console.error("Failed to fetch profile:", error);
@@ -53,18 +57,18 @@ export default function CreatorDashboard() {
     } finally {
       setIsLoadingProfile(false);
     }
-  }, [address]); // useCallback depends on address
+  }, [address]);
 
   useEffect(() => {
     setIsClient(true);
     if (isConnected && address) {
       fetchProfile();
     }
-  }, [isConnected, address, fetchProfile]); // ✅ FIX: Added fetchProfile to dependency array
+  }, [isConnected, address, fetchProfile]);
 
   const handleProfileUpdate = () => {
     setIsEditMode(false);
-    fetchProfile(); // Refetch profile to show the latest saved data
+    fetchProfile();
   };
 
   if (!isClient) {
@@ -91,20 +95,34 @@ export default function CreatorDashboard() {
 
       {isLoadingProfile ? (
         <div className="mt-8 text-slate-400">Loading profile...</div>
-      ) : isEditMode || !profile ? (
-        <ProfileForm 
-          address={address} 
-          existingProfile={profile} 
-          onProfileUpdate={handleProfileUpdate} 
-        />
       ) : (
         <>
-          <DisplayProfile 
-            profile={profile} 
-            onEdit={() => setIsEditMode(true)} 
-          />
-          <ProfileImageUploader />
+          {isEditMode || !profile ? (
+            <ProfileForm 
+              address={address} 
+              existingProfile={profile} 
+              onProfileUpdate={handleProfileUpdate} 
+            />
+          ) : (
+            <>
+              <DisplayProfile 
+                profile={profile} 
+                onEdit={() => setIsEditMode(true)} 
+              />
+              <ProfileImageUploader />
+            </>
+          )}
+        </>
+      )}
+
+      {/* Content Management Section */}
+      {profile && !isEditMode && (
+        <>
+          <MonetizationSettings creatorProfile={profile} />
+          <RequestList /> {/* ✅ ADDED */}
           <UploadForm />
+          <EventForm />
+          <MyContentList />
         </>
       )}
     </div>

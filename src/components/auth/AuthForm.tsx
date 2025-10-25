@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation'; // <-- This is the correct import
+import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import {
   createUserWithEmailAndPassword,
@@ -32,7 +32,6 @@ export function AuthForm({ mode }: AuthFormProps) {
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      // Redirect to the homepage on successful login/signup
       router.push('/');
     } catch (err) {
       setError((err as Error).message);
@@ -40,26 +39,33 @@ export function AuthForm({ mode }: AuthFormProps) {
   };
 
   return (
-    <div className="w-full max-w-md p-8 space-y-6 bg-gray-100 dark:bg-gray-800 rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold text-center">{title}</h2>
+    <div className="w-full max-w-md p-8 space-y-6 bg-slate-800/50 rounded-lg shadow-md backdrop-blur-sm border border-slate-700">
+      {/* ✅ FIX: Title text is now bright white */}
+      <h2 className="text-2xl font-bold text-center text-white">{title}</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="email" className="text-sm font-medium">Email Address</label>
+          {/* ✅ FIX: Label text is now a lighter, more readable slate color */}
+          <label htmlFor="email" className="text-sm font-medium text-slate-300">
+            Email Address
+          </label>
           <input
             id="email" type="email" value={email}
             onChange={(e) => setEmail(e.target.value)} required
-            className="w-full px-3 py-2 mt-1 text-gray-900 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white dark:border-gray-600"
+            className="w-full px-3 py-2 mt-1 text-slate-900 bg-slate-200 border border-transparent rounded-md focus:outline-none focus:ring-2 focus:ring-pink-500"
           />
         </div>
         <div>
-          <label htmlFor="password">Password</label>
+          {/* ✅ FIX: Label text is now a lighter, more readable slate color */}
+          <label htmlFor="password"  className="text-sm font-medium text-slate-300">
+            Password
+          </label>
           <input
             id="password" type="password" value={password}
             onChange={(e) => setPassword(e.target.value)} required
-            className="w-full px-3 py-2 mt-1 text-gray-900 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white dark:border-gray-600"
+            className="w-full px-3 py-2 mt-1 text-slate-900 bg-slate-200 border border-transparent rounded-md focus:outline-none focus:ring-2 focus:ring-pink-500"
           />
         </div>
-        <Button type="submit" className="w-full">{buttonText}</Button>
+        <Button type="submit" className="w-full bg-pink-600 hover:bg-pink-700">{buttonText}</Button>
       </form>
       {error && <p className="text-center text-sm text-red-500 mt-4">{error}</p>}
     </div>

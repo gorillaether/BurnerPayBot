@@ -1,90 +1,82 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
+import { useAccount } from 'wagmi';
+import { ConnectWallet } from '../auth/ConnectWallet';
 import { Button } from '../ui/Button';
-import { useAuth } from '@/hooks/useAuth'; // For email/viewer users
-import { useAccount, useDisconnect } from 'wagmi'; // For Web3/creator users
-import { auth } from '@/lib/firebase';
-import { signOut } from 'firebase/auth';
 import AnimatedDID from '../ui/AnimatedDID';
 
 const Header = () => {
-  const router = useRouter();
+  const { user, loading, logout } = useAuth(); // Email/Pass user
+  const { isConnected, address } = useAccount(); // Wallet user (Creator)
 
-  // Get state for both types of users
-  const { user: viewerUser, loading: viewerLoading } = useAuth();
-  const { address: creatorAddress, isConnected: isCreatorConnected } = useAccount();
-  const { disconnect: disconnectCreatorWallet } = useDisconnect();
-
-  const handleViewerLogout = async () => {
-    await signOut(auth);
-    router.push('/');
-  };
-
-  const handleCreatorLogout = () => {
-    disconnectCreatorWallet();
-    router.push('/');
-  };
-
-  const renderNavLinks = () => {
-    // Show a loading state if either auth system is checking
-    if (viewerLoading) {
-      return <div className="h-8 w-20 animate-pulse bg-slate-700 rounded-md" />;
-    }
-
-    // --- Creator is Logged In ---
-    if (isCreatorConnected && creatorAddress) {
+  const renderAuthLinks = () => {
+    // --- SCENARIO 1: Creator is logged in (Wallet is connected) ---
+    if (isConnected && address) {
       return (
-        <>
-          <Link href={`/creator?address=${creatorAddress}`}>
-            <Button variant="ghost">My Public Page</Button>
-          </Link>
+        <div className="flex items-center gap-4">
           <Link href="/creator/dashboard">
-            <Button>My Dashboard</Button>
+            <Button className="bg-pink-600 hover:bg-pink-700">
+              My Dashboard
+            </Button>
           </Link>
-          <Button onClick={handleCreatorLogout} className="bg-pink-600 hover:bg-pink-700">
-            Disconnect
-          </Button>
-        </>
+          {/* ✅ ADDED "VIEW PUBLIC PAGE" LINK */}
+          <Link href={`/creator?address=${address}`}>
+            <Button variant="outline">
+              View Public Page
+            </Button>
+          </Link>
+          <ConnectWallet />
+        </div>
       );
     }
 
-    // --- Viewer is Logged In ---
-    if (viewerUser) {
+    // --- SCENARIO 2: Viewer is logged in (Email/Pass) ---
+    if (user) {
       return (
-        <>
-          <span className="text-sm text-slate-400 hidden md:inline">Welcome, {viewerUser.email}</span>
-          <Button onClick={handleViewerLogout} className="bg-pink-600 hover:bg-pink-700">
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-slate-300 hidden md:block">{user.email}</span>
+          <Button onClick={logout} variant="outline">
             Logout
           </Button>
-        </>
+        </div>
       );
     }
 
-    // --- No One is Logged In ---
-    return (
-      <>
-        <Link href="/login">
-          <Button variant="ghost">Login</Button>
-        </Link>
-        <Link href="/signup">
-          <Button className="bg-pink-600 hover:bg-pink-700">
-            Sign Up
-          </Button>
-        </Link>
-      </>
-    );
+    // --- SCENARIO 3: No one is logged in ---
+    if (!loading) {
+      return (
+        <div className="flex items-center gap-2 md:gap-4">
+          <Link href="/login">
+            <Button variant="ghost">Viewer Login</Button>
+          </Link>
+          <Link href="/signup">
+            <Button variant="outline" className="hidden md:block">
+              Viewer Sign Up
+            </Button>
+          </Link>
+          <Link href="/creator/dashboard">
+            <Button className="bg-pink-600 hover:bg-pink-700">
+              Creator Login
+            </Button>
+          </Link>
+        </div>
+      );
+    }
+    
+    return null; // Show nothing while loading auth status
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-700/40 bg-slate-900/80 backdrop-blur supports-[backdrop-filter]:bg-slate-900/60">
-      <div className="container mx-auto flex h-14 max-w-screen-2xl items-center justify-between">
-        <Link href="/">
+    <header className="w-full border-b border-slate-700/40 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+      <div className="container mx-auto flex h-20 items-center justify-between px-4">
+        <Link href="/" className="flex items-center gap-2">
           <AnimatedDID size="sm" showParticles={false} />
+          <span className="text-2xl font-bold text-white">DID</span>
         </Link>
-        <nav className="flex items-center gap-4">
-          {renderNavLinks()}
+        <nav>
+          {renderAuthLinks()}
         </nav>
       </div>
     </header>
