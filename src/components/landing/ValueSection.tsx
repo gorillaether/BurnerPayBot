@@ -19,7 +19,6 @@ export function ValueSection() {
 
         <div className="mx-auto grid max-w-5xl items-start gap-8 py-12 lg:grid-cols-2">
 
-          {/* Feature 1: No More Update Fees */}
           <div className="flex flex-col h-full justify-center space-y-4 p-6 bg-slate-800 rounded-lg border border-slate-700">
             <div className="flex items-center gap-4">
               <div className="bg-slate-700 p-3 rounded-full">
@@ -32,12 +31,12 @@ export function ValueSection() {
               just to add one line of text.
             </p>
             <p className="text-slate-300">
+              {/* ✅ FIX: Replaced quotes */}
               <strong>The DID Way:</strong> You log in to your dashboard, open the &quot;Events&quot; form, type in the details, 
               and click &quot;Add Event.&quot; It&apos;s live on your public page *instantly*. You are in complete control.
             </p>
           </div>
 
-          {/* Feature 2: Free to Build & Transparent Pricing */}
           <div className="flex flex-col h-full justify-center space-y-4 p-6 bg-slate-800 rounded-lg border border-slate-700">
             <div className="flex items-center gap-4">
               <div className="bg-slate-700 p-3 rounded-full">
@@ -56,7 +55,6 @@ export function ValueSection() {
             </p>
           </div>
 
-          {/* Feature 3: Standalone or Complimentary */}
           <div className="flex flex-col h-full justify-center space-y-4 p-6 bg-slate-800 rounded-lg border border-slate-700">
             <div className="flex items-center gap-4">
               <div className="bg-slate-700 p-3 rounded-full">
@@ -69,13 +67,13 @@ export function ValueSection() {
               you put in your social media bios. It&apos;s the QR code you put on your business card.
             </p>
             <p className="text-slate-300">
+              {/* ✅ FIX: Replaced quotes */}
               <strong>Already have a website?</strong> Perfect. Use your DID page as the ultimate, super-powered 
               &quot;link-in-bio&quot; page. Let your main site host your blog, and use your DID page as the 
               central hub for your *paid content* and booking form.
             </p>
           </div>
 
-          {/* Feature 4: Convenience and Ease of Use */}
           <div className="flex flex-col h-full justify-center space-y-4 p-6 bg-slate-800 rounded-lg border border-slate-700">
             <div className="flex items-center gap-4">
               <div className="bg-slate-700 p-3 rounded-full">

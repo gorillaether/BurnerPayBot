@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react'; // ✅ ADDED useCallback
-import { useAccount } from 'wagmi';
+import { usePrivy, useWallets } from '@privy-io/react-auth'; // ✅ Use Privy hooks
 import { Mail, RefreshCw } from 'lucide-react';
 import { Button } from '../ui/Button';
 
-// ... (Type definitions remain the same)
+// Define the type for a single request
 type ServiceRequest = {
   id: string;
   name: string;
@@ -17,8 +17,8 @@ type ServiceRequest = {
   };
 };
 
+// Helper function to format the date
 function formatRequestDate(seconds: number) {
-  // ... (function remains the same)
   const date = new Date(seconds * 1000);
   return new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
@@ -27,12 +27,18 @@ function formatRequestDate(seconds: number) {
 }
 
 export function RequestList() {
-  const { address } = useAccount();
+  // ✅ Get auth state from Privy
+  const { ready, authenticated } = usePrivy();
+  const { wallets } = useWallets();
+  const activeWallet = wallets[0];
+  const address = activeWallet?.address;
+
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // ✅ WRAPPED fetchRequests in useCallback
+  // This makes it a stable dependency for useEffect
   const fetchRequests = useCallback(async () => {
     if (!address) {
       setIsLoading(false);
@@ -54,11 +60,17 @@ export function RequestList() {
     } finally {
       setIsLoading(false);
     }
-  }, [address]); // ✅ 'address' is the dependency for useCallback
+  }, [address]); // 'address' is the dependency
 
   useEffect(() => {
-    fetchRequests();
-  }, [fetchRequests]); // ✅ 'fetchRequests' is now a stable dependency
+    // Only run if Privy is ready and the user is logged in with a wallet
+    if (ready && authenticated && address) {
+      fetchRequests();
+    } else if (ready) {
+      // If user is logged in with email-only, or logged out, don't fetch
+      setIsLoading(false);
+    }
+  }, [ready, authenticated, address, fetchRequests]); // ✅ 'fetchRequests' is now a stable dependency
 
   return (
     <div className="w-full max-w-4xl p-8 space-y-6 bg-slate-800/50 rounded-lg shadow-md backdrop-blur-sm border border-slate-700 mt-8">

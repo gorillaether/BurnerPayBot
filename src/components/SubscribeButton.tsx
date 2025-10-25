@@ -1,60 +1,61 @@
 'use client';
 
 import { useState } from 'react';
-import { loadStripe } from '@stripe/stripe-js';
-// import { useAuth } from '@/hooks/useAuth'; // ✅ REMOVED this line
-import { useAccount } from 'wagmi';
+import { usePrivy, useWallets } from '@privy-io/react-auth'; // ✅ NEW IMPORTS
 import { Button } from './ui/Button';
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+// We removed useAccount, as Privy now handles this
+// import { useAccount } from 'wagmi';
 
 export function SubscribeButton({ creatorAddress }: { creatorAddress: string }) {
-  // const { user: viewerUser } = useAuth(); // ✅ REMOVED this line
-  const { address: viewerWalletAddress, isConnected } = useAccount();
+  const { ready, authenticated, login } = usePrivy(); // Get auth state
+  const { wallets } = useWallets(); // Get wallet state
   const [isLoading, setIsLoading] = useState(false);
 
+  // Find the user's active wallet. This could be their embedded (email) wallet
+  // or their connected MetaMask.
+  const activeWallet = wallets[0];
+  const viewerWalletAddress = activeWallet?.address;
+
   const handleSubscribe = async () => {
-    // ✅ SIMPLIFIED: We only check for a connected wallet, as it's required for the NFT
-    if (!isConnected || !viewerWalletAddress) {
-      alert("Please connect your wallet to subscribe. This is where your subscription NFT will be sent.");
+    // 1. Check if user is logged in AND has a wallet.
+    // If not, open the Privy modal to prompt them to log in or connect.
+    if (!ready || !authenticated || !activeWallet) {
+      login(); // This will open the Privy modal
       return;
     }
 
-    const subscriberAddress = viewerWalletAddress;
-    
     setIsLoading(true);
 
     try {
+      // 2. Call your backend to create a checkout session
+      // This logic remains the same.
       const response = await fetch(`${process.env.NEXT_PUBLIC_VM_API_URL}/api/checkout/create-session`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subscriberAddress, creatorAddress }),
+        body: JSON.stringify({ 
+          subscriberAddress: viewerWalletAddress, 
+          creatorAddress 
+        }),
       });
 
       const session = await response.json();
-      if (!response.ok) {
+      if (!response.ok || !session.url) {
         throw new Error(session.error || 'Failed to create payment session.');
       }
 
-      const stripe = await stripePromise;
-      if (stripe) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { error } = await (stripe as any).redirectToCheckout({ sessionId: session.id });
-        
-        if (error) {
-          console.error("Stripe redirect error:", error);
-          alert(error.message);
-        }
-      }
+      // 3. Redirect to Stripe's checkout page
+      // This logic also remains the same.
+      window.location.href = session.url;
+
     } catch (error) {
       alert((error as Error).message);
-    } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <Button onClick={handleSubscribe} disabled={isLoading} className="bg-pink-600 hover:bg-pink-700">
+    <Button onClick={handleSubscribe} disabled={isLoading || !ready} className="bg-pink-600 hover:bg-pink-700">
       {isLoading ? 'Redirecting...' : 'Subscribe for $1.00'}
     </Button>
   );

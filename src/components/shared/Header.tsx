@@ -1,19 +1,38 @@
 'use client';
 
+import { useState, useEffect } from 'react'; // Added for hydration fix
 import Link from 'next/link';
-import { useAuth } from '@/hooks/useAuth';
-import { useAccount } from 'wagmi';
-import { ConnectWallet } from '../auth/ConnectWallet';
+import { usePrivy, useWallets } from '@privy-io/react-auth'; // ✅ IMPORTED PRIVY HOOKS
 import { Button } from '../ui/Button';
 import AnimatedDID from '../ui/AnimatedDID';
 
+// We no longer import useAuth, useAccount, or ConnectWallet
+// import { useAuth } from '@/hooks/useAuth';
+// import { useAccount } from 'wagmi';
+// import { ConnectWallet } from '../auth/ConnectWallet';
+
 const Header = () => {
-  const { user, loading, logout } = useAuth(); // Email/Pass user
-  const { isConnected, address } = useAccount(); // Wallet user (Creator)
+  // ✅ GET AUTH STATE FROM PRIVY
+  const { ready, authenticated, login, logout } = usePrivy();
+  
+  // Get wallet info from Privy's wallet hook
+  const { wallets } = useWallets();
+  const connectedWallet = wallets[0]; // Gets the primary connected wallet (embedded or external)
+  
+  // This state prevents React hydration errors
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const renderAuthLinks = () => {
-    // --- SCENARIO 1: Creator is logged in (Wallet is connected) ---
-    if (isConnected && address) {
+    // Wait until the client has loaded and Privy is ready
+    if (!isClient || !ready) {
+      return null;
+    }
+
+    // --- SCENARIO 1: User is LOGGED IN ---
+    if (authenticated) {
       return (
         <div className="flex items-center gap-4">
           <Link href="/creator/dashboard">
@@ -21,51 +40,32 @@ const Header = () => {
               My Dashboard
             </Button>
           </Link>
-          {/* ✅ ADDED "VIEW PUBLIC PAGE" LINK */}
-          <Link href={`/creator?address=${address}`}>
-            <Button variant="outline">
-              View Public Page
-            </Button>
-          </Link>
-          <ConnectWallet />
-        </div>
-      );
-    }
+          
+          {/* Only show "View Public Page" if they have a wallet address to link to */}
+          {connectedWallet && (
+            <Link href={`/creator?address=${connectedWallet.address}`}>
+              <Button variant="outline">
+                View Public Page
+              </Button>
+            </Link>
+          )}
 
-    // --- SCENARIO 2: Viewer is logged in (Email/Pass) ---
-    if (user) {
-      return (
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-slate-300 hidden md:block">{user.email}</span>
-          <Button onClick={logout} variant="outline">
+          <Button onClick={logout} variant="ghost">
             Logout
           </Button>
         </div>
       );
     }
 
-    // --- SCENARIO 3: No one is logged in ---
-    if (!loading) {
-      return (
-        <div className="flex items-center gap-2 md:gap-4">
-          <Link href="/login">
-            <Button variant="ghost">Viewer Login</Button>
-          </Link>
-          <Link href="/signup">
-            <Button variant="outline" className="hidden md:block">
-              Viewer Sign Up
-            </Button>
-          </Link>
-          <Link href="/creator/dashboard">
-            <Button className="bg-pink-600 hover:bg-pink-700">
-              Creator Login
-            </Button>
-          </Link>
-        </div>
-      );
-    }
-    
-    return null; // Show nothing while loading auth status
+    // --- SCENARIO 2: User is LOGGED OUT ---
+    return (
+      <div className="flex items-center gap-2 md:gap-4">
+        {/* This one button handles ALL login types */}
+        <Button onClick={login} className="bg-pink-600 hover:bg-pink-700">
+          Login / Sign Up
+        </Button>
+      </div>
+    );
   };
 
   return (
