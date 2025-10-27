@@ -21,7 +21,7 @@ export const wagmiConfig = createConfig({
     walletConnect({ 
       projectId,
       metadata,
-      showQrModal: false,
+      showQrModal: true, // Enable QR modal for mobile wallets
     }),
     injected({ shimDisconnect: true }),
     coinbaseWallet({

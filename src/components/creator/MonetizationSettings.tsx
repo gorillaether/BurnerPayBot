@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccount } from 'wagmi';
+import { useWallets } from '@privy-io/react-auth';
 import { Button } from '../ui/Button';
 
 // This prop will be passed from the main dashboard page
@@ -13,11 +13,17 @@ interface MonetizationSettingsProps {
 }
 
 export function MonetizationSettings({ creatorProfile }: MonetizationSettingsProps) {
-  const { address } = useAccount();
+  const { wallets } = useWallets();
+  const address = wallets[0]?.address;
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleConnectStripe = async () => {
+    if (!address) {
+      setError('Please connect a wallet first');
+      return;
+    }
+
     setIsLoading(true);
     setError('');
 
@@ -66,7 +72,7 @@ export function MonetizationSettings({ creatorProfile }: MonetizationSettingsPro
           <p className="text-slate-300 mb-4">
             Connect your bank account via Stripe to securely receive payments from your subscribers.
           </p>
-          <Button onClick={handleConnectStripe} disabled={isLoading} className="w-full bg-blue-600 hover:bg-blue-700">
+          <Button onClick={handleConnectStripe} disabled={isLoading || !address} className="w-full bg-blue-600 hover:bg-blue-700">
             {isLoading ? 'Connecting...' : 'Connect Stripe to Get Paid'}
           </Button>
           {error && <p className="text-center text-sm mt-4 text-red-500">{error}</p>}

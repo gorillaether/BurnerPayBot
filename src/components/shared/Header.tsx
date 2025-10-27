@@ -1,32 +1,22 @@
 'use client';
 
-import { useState, useEffect } from 'react'; // Added for hydration fix
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePrivy, useWallets } from '@privy-io/react-auth'; // ✅ IMPORTED PRIVY HOOKS
+import { usePrivy, useWallets } from '@privy-io/react-auth';
 import { Button } from '../ui/Button';
 import AnimatedDID from '../ui/AnimatedDID';
 
-// We no longer import useAuth, useAccount, or ConnectWallet
-// import { useAuth } from '@/hooks/useAuth';
-// import { useAccount } from 'wagmi';
-// import { ConnectWallet } from '../auth/ConnectWallet';
-
 const Header = () => {
-  // ✅ GET AUTH STATE FROM PRIVY
   const { ready, authenticated, login, logout } = usePrivy();
-  
-  // Get wallet info from Privy's wallet hook
   const { wallets } = useWallets();
-  const connectedWallet = wallets[0]; // Gets the primary connected wallet (embedded or external)
+  const connectedWallet = wallets[0];
   
-  // This state prevents React hydration errors
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true);
   }, []);
 
   const renderAuthLinks = () => {
-    // Wait until the client has loaded and Privy is ready
     if (!isClient || !ready) {
       return null;
     }
@@ -35,19 +25,28 @@ const Header = () => {
     if (authenticated) {
       return (
         <div className="flex items-center gap-4">
-          <Link href="/creator/dashboard">
-            <Button className="bg-pink-600 hover:bg-pink-700">
-              My Dashboard
-            </Button>
-          </Link>
-          
-          {/* Only show "View Public Page" if they have a wallet address to link to */}
+          {/* Only show dashboard link if they have a wallet */}
           {connectedWallet && (
-            <Link href={`/creator?address=${connectedWallet.address}`}>
-              <Button variant="outline">
-                View Public Page
-              </Button>
-            </Link>
+            <>
+              <Link href="/creator/dashboard">
+                <Button className="bg-pink-600 hover:bg-pink-700">
+                  My Dashboard
+                </Button>
+              </Link>
+              
+              <Link href={`/creator?address=${connectedWallet.address}`}>
+                <Button variant="outline">
+                  View Public Page
+                </Button>
+              </Link>
+            </>
+          )}
+
+          {/* If no wallet, prompt to connect one */}
+          {!connectedWallet && (
+            <Button onClick={login} variant="outline">
+              Connect Wallet
+            </Button>
           )}
 
           <Button onClick={logout} variant="ghost">
@@ -60,7 +59,6 @@ const Header = () => {
     // --- SCENARIO 2: User is LOGGED OUT ---
     return (
       <div className="flex items-center gap-2 md:gap-4">
-        {/* This one button handles ALL login types */}
         <Button onClick={login} className="bg-pink-600 hover:bg-pink-700">
           Login / Sign Up
         </Button>
