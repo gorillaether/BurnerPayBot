@@ -15,29 +15,25 @@ if (!privyAppId) {
 
 export function Web3Provider({ children }: { children: ReactNode }) {
   return (
-    <PrivyProvider
-      appId={privyAppId!}
-      config={{
-        loginMethods: ['email', 'wallet'],
-        appearance: {
-          theme: 'dark',
-          accentColor: '#EC4899',
-          logo: '/icon.png',
-        },
-        // Configure embedded wallets for email users
-        embeddedWallets: {
-          // ✅ FIX: Added the 'ethereum' nested object
-          ethereum: {
+    <WagmiProvider config={wagmiConfig}>
+      <QueryClientProvider client={queryClient}>
+        <PrivyProvider
+        appId={privyAppId}
+        config={{
+          loginMethods: ['email', 'wallet'],
+          appearance: {
+            theme: 'dark',
+            accentColor: '#EC4899',
+            logo: '/icon.png',
+          },
+          embeddedWallets: {
             createOnLogin: 'users-without-wallets',
-          }
-        },
-      }}
-    >
-      <WagmiProvider config={wagmiConfig}>
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      </WagmiProvider>
-    </PrivyProvider>
-  );
+          },
+        }}
+      >
+        {children}
+      </PrivyProvider>
+    </QueryClientProvider>
+  </WagmiProvider>
+);
 }

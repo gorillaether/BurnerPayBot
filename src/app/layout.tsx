@@ -11,10 +11,11 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "DID - Decentralized Identity Platform",
   description: "Own your digital identity.",
-  // ✅ ADDED: Add favicon links
+  // ✅ ADDED: Use your icon.png for the favicon
   icons: {
-    icon: '/icon.png', // Main favicon
-    apple: '/apple-icon.png', // For Apple devices
+    icon: '/icon.png',
+    shortcut: '/icon.png',
+    apple: '/icon.png',
   },
 };
 
