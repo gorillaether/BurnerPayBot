@@ -18,22 +18,24 @@ export function Web3Provider({ children }: { children: ReactNode }) {
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <PrivyProvider
-        appId={privyAppId}
-        config={{
-          loginMethods: ['email', 'wallet'],
-          appearance: {
-            theme: 'dark',
-            accentColor: '#EC4899',
-            logo: '/icon.png',
-          },
-          embeddedWallets: {
-            createOnLogin: 'users-without-wallets',
-          },
-        }}
-      >
-        {children}
-      </PrivyProvider>
-    </QueryClientProvider>
-  </WagmiProvider>
-);
+          appId={privyAppId as string}
+          config={{
+            loginMethods: ['email', 'wallet'],
+            appearance: {
+              theme: 'dark',
+              accentColor: '#EC4899',
+              logo: '/icon.png',
+            },
+            embeddedWallets: {
+              ethereum: {
+                createOnLogin: 'users-without-wallets',
+              },
+            },
+          }}
+        >
+          {children}
+        </PrivyProvider>
+      </QueryClientProvider>
+    </WagmiProvider>
+  );
 }
