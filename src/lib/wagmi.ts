@@ -1,12 +1,6 @@
 import { createConfig, http } from 'wagmi';
 import { polygon } from 'viem/chains';
-import { walletConnect, injected, coinbaseWallet } from 'wagmi/connectors';
-
-const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!;
-
-if (!projectId) {
-  throw new Error('NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID is not set in .env.local');
-}
+import { injected, coinbaseWallet } from 'wagmi/connectors';
 
 const metadata = {
   name: 'DID Platform',
@@ -18,11 +12,7 @@ const metadata = {
 export const wagmiConfig = createConfig({
   chains: [polygon],
   connectors: [
-    walletConnect({ 
-      projectId,
-      metadata,
-      showQrModal: true, // Enable QR modal for mobile wallets
-    }),
+    // Privy handles WalletConnect internally, so we only need injected wallets
     injected({ shimDisconnect: true }),
     coinbaseWallet({
       appName: metadata.name,
