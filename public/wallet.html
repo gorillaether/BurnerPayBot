@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BurnerPay - Create Wallet</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(to bottom, #581c87, #000000);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .container {
+      text-align: center;
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .emoji {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      color: #d1d5db;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    button {
+      background: #9333ea;
+      color: white;
+      font-weight: bold;
+      padding: 1rem 2rem;
+      border-radius: 0.5rem;
+      border: none;
+      font-size: 1.125rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    button:hover {
+      background: #7e22ce;
+      transform: scale(1.05);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .features {
+      margin-top: 2rem;
+      text-align: left;
+      display: inline-block;
+    }
+
+    .feature {
+      color: #9ca3af;
+      font-size: 0.875rem;
+      margin: 0.5rem 0;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 3rem;
+      height: 3rem;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+    <div id="loading-screen">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
+
+    <div id="idle-screen" class="hidden">
+      <div class="emoji">🔥</div>
+      <h1>Create Your BurnerPay Wallet</h1>
+      <p>Sign in with Google or Email to create a secure, non-custodial wallet.</p>
+      <button id="create-btn">🚀 Create Wallet with Privy</button>
+      <div class="features">
+        <div class="feature">✅ Non-custodial (you control your keys)</div>
+        <div class="feature">✅ Export keys anytime at home.privy.io</div>
+        <div class="feature">✅ Secured by Privy authentication</div>
+      </div>
+    </div>
+
+    <div id="creating-screen" class="hidden">
+      <div class="spinner"></div>
+      <h1>Creating Your Wallet...</h1>
+      <p>This will only take a moment</p>
+    </div>
+
+    <div id="success-screen" class="hidden">
+      <div class="emoji">✅</div>
+      <h1>Wallet Created!</h1>
+      <p>Your secure wallet has been created.</p>
+      <button id="return-btn">Return to Telegram</button>
+      <p style="margin-top: 1rem; font-size: 0.875rem; color: #9ca3af;">
+        Redirecting automatically...
+      </p>
+      <div class="emoji pulse" style="font-size: 2rem; margin-top: 1rem;">
+        🔥 BurnerPay
+      </div>
+    </div>
+
+    <div id="error-screen" class="hidden">
+      <div class="emoji">❌</div>
+      <h1>Error</h1>
+      <p>Failed to create wallet. Please try again.</p>
+      <button id="retry-btn">Try Again</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { PrivyProvider } from 'https://esm.sh/@privy-io/react-auth@3.4.1';
+    import React from 'https://esm.sh/react@18';
+    import ReactDOM from 'https://esm.sh/react-dom@18/client';
+
+    const { useState, useEffect } = React;
+
+    // Get userId from URL
+    const params = new URLSearchParams(window.location.search);
+    const telegramUserId = params.get('userId');
+
+    let status = 'loading';
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.container > div').forEach(el => {
+        el.classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    // For now, just show the idle screen and use Privy's built-in UI
+    setTimeout(() => {
+      showScreen('idle-screen');
+      
+      document.getElementById('create-btn').onclick = () => {
+        // Redirect to Privy hosted login
+        window.location.href = `https://auth.privy.io/login?client_id=cm5dbvnky00hvlg33q16k7pjj&redirect_uri=${encodeURIComponent(window.location.href)}&state=${telegramUserId}`;
+      };
+    }, 1000);
+
+    // Handle return from Privy
+    const urlParams = new URLSearchParams(window.location.search);
+    const privyToken = urlParams.get('privy_token');
+    
+    if (privyToken) {
+      showScreen('creating-screen');
+      
+      // Exchange token for wallet info and save to backend
+      fetch('https://did-backend-680763837111.us-central1.run.app/api/telegram-wallet-privy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          telegramUserId: urlParams.get('state'),
+          privyToken: privyToken
+        }),
+      })
+      .then(res => res.json())
+      .then(data => {
+        showScreen('success-screen');
+
+        setTimeout(() => {
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+          const url = isMobile 
+            ? 'tg://resolve?domain=burnerpay_bot&start=wallet_created'
+            : 'https://t.me/burnerpay_bot';
+          window.location.href = url;
+        }, 2000);
+        
+        document.getElementById('return-btn').onclick = () => {
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+          const url = isMobile 
+            ? 'tg://resolve?domain=burnerpay_bot&start=wallet_created'
+            : 'https://t.me/burnerpay_bot';
+          window.location.href = url;
+        };
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showScreen('error-screen');
+        
+        document.getElementById('retry-btn').onclick = () => {
+          window.location.href = window.location.pathname + '?userId=' + telegramUserId;
+        };
+      });
+    }
+  </script>
+</body>
+</html>
